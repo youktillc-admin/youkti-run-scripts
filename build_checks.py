@@ -62,6 +62,15 @@ def cross(hr,thr,start):
             return fd((dt.datetime.fromisoformat(I.get('pull_utc') or I['run_utc'])+dt.timedelta(days=x)).date().isoformat())
         pd=days;pp0=pp
     return 'beyond ~12 mo'
+def y1c(s,hr,thr,start):
+    # compact y1 field "=p30,x40,x50" (computed in the browser): x = days from pull time or 'b' (beyond)
+    v=s[1:].split(',')[{40:1,50:2}[thr]]
+    if v=='b': return 'beyond ~12 mo'
+    return fd((dt.datetime.fromisoformat(I.get('pull_utc') or I['run_utc'])+dt.timedelta(days=float(v))).date().isoformat())
+def y1ser(s):
+    # returns hr list for the old series format; [] when absent; the compact format returns ['C'] marker
+    if s.startswith('='): return ['C']
+    return hrparse(s) if s else []
 def hrparse(s):
     return [(float(a.split(':')[0]),float(a.split(':')[1])) for a in s.split(';') if a]
 def nearp(hr):
@@ -100,8 +109,11 @@ for sym,d in res.items():
     if stale: notes.append(f"Cboe quote stale ({d['qt_old'][:10]}); recomputed on Fidelity live chains ~{d['tfid']} (price {d['S']:g})")
     row=dict(sym=sym,pw=pw,earn=e,price=f"{d['S']:g}",pc=pc,ref=f"{d['H']:g} ({refd(d['Hd'])})",pct=f"{d['pbh']:g}%",p30=f"{d['hp30']:g}%",d40=fd(d['hd40']),d50=fd(d['hd50']),lvl=lvl,notes='; '.join(notes))
     if sym in y1:
-        p=y1[sym]; Sx=float(p[1]); X=float(p[2]); hr=hrparse(p[4]) if len(p)>4 else []
-        row.update(y1ref=f"{X:g} ({mdY(p[3])})",y1pct=f"{round(max(0,(X-Sx)/X*100),1):g}%",y1p30=(f"{round(nearp(hr),1):g}%" if hr else '–'),y1d40=cross(hr,40,100 if Sx>=X else 0) if hr else '–',y1d50=cross(hr,50,100 if Sx>=X else 0) if hr else '–')
+        p=y1[sym]; Sx=float(p[1]); X=float(p[2]); hr=y1ser(p[4]) if len(p)>4 else []
+        if hr and hr[0]=='C':
+            q=p[4][1:].split(','); row.update(y1ref=f"{X:g} ({mdY(p[3])})",y1pct=f"{round(max(0,(X-Sx)/X*100),1):g}%",y1p30=(f"{round(float(q[0]),1):g}%" if q[0]!='-' else '–'),y1d40=y1c(p[4],hr,40,0) if q[0]!='-' else '–',y1d50=y1c(p[4],hr,50,0) if q[0]!='-' else '–')
+        else:
+            row.update(y1ref=f"{X:g} ({mdY(p[3])})",y1pct=f"{round(max(0,(X-Sx)/X*100),1):g}%",y1p30=(f"{round(nearp(hr),1):g}%" if hr else '–'),y1d40=cross(hr,40,100 if Sx>=X else 0) if hr else '–',y1d50=cross(hr,50,100 if Sx>=X else 0) if hr else '–')
     hi.append((d['pbh'],row))
     lvl=d['ll'] if not d['nl'] else 'NEW LOW'
     if d['ll']=='n/a': lvl='n/a'
@@ -119,8 +131,11 @@ for sym,d in res.items():
     if stale: notes.append(f"Cboe quote stale ({d['qt_old'][:10]}); recomputed on Fidelity live chains ~{d['tfid']} (price {d['S']:g})")
     row=dict(sym=sym,pw=pw,earn=e,price=f"{d['S']:g}",pc=pc,ref=f"{d['L']:g} ({refd(d['Ld'])})",pct=f"{d['pal']:g}%",p30=f"{d['lp30']:g}%",d40=fd(d['ld40']),d50=fd(d['ld50']),lvl=lvl,notes='; '.join(notes))
     if sym in y1:
-        p=y1[sym]; Sx=float(p[1]); X=float(p[5]); hr=hrparse(p[7]) if len(p)>7 else []
-        row.update(y1ref=f"{X:g} ({mdY(p[6])})",y1pct=f"{round(max(0,(Sx-X)/X*100),1):g}%",y1p30=(f"{round(nearp(hr),1):g}%" if hr else '–'),y1d40=cross(hr,40,100 if Sx<=X else 0) if hr else '–',y1d50=cross(hr,50,100 if Sx<=X else 0) if hr else '–')
+        p=y1[sym]; Sx=float(p[1]); X=float(p[5]); hr=y1ser(p[7]) if len(p)>7 else []
+        if hr and hr[0]=='C':
+            q=p[7][1:].split(','); row.update(y1ref=f"{X:g} ({mdY(p[6])})",y1pct=f"{round(max(0,(Sx-X)/X*100),1):g}%",y1p30=(f"{round(float(q[0]),1):g}%" if q[0]!='-' else '–'),y1d40=y1c(p[7],hr,40,0) if q[0]!='-' else '–',y1d50=y1c(p[7],hr,50,0) if q[0]!='-' else '–')
+        else:
+            row.update(y1ref=f"{X:g} ({mdY(p[6])})",y1pct=f"{round(max(0,(Sx-X)/X*100),1):g}%",y1p30=(f"{round(nearp(hr),1):g}%" if hr else '–'),y1d40=cross(hr,40,100 if Sx<=X else 0) if hr else '–',y1d50=cross(hr,50,100 if Sx<=X else 0) if hr else '–')
     lo.append((d['pal'],row))
     l25,l35=d['b25']['lvl'],d['b35']['lvl']
     parts=[]
