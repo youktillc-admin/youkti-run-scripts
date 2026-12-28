@@ -1,0 +1,8 @@
+{"date_iso":"YYYY-MM-DD","date_short":"Mon D","day_label":"Day Mon D","lean_time":"h:mm AM ET","recompute_time":"h:mm AM ET","y1_time":"h:mm AM ET",
+"cost_warn":"Cost basis recomputed from Fidelity Positions (own accounts only; <any share discrepancy note>)",
+"activity_status":"Fidelity Activity pages read (dates): <what was new>",
+"gaps":"<real gaps only, or: none>","order_status":"Open orders: <name each open order and say whether it is still open>",
+"changes2":"<open short options and swing lots: unchanged / what changed>",
+"cash_orders":"Cash: Rollover IRA (main) $x; Rollover IRA (second) $y. Open orders: <...>",
+"exdiv":"Ex-dividend: <per holding>",
+"lots":{"AMAT":"<swing lot text>","NVDA":"<swing lot text>"}}
