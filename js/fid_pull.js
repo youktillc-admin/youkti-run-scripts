@@ -53,7 +53,7 @@ window.__start=async tag=>{
   const q=qq[s],S=+q.lastPrice,X1=+q.yearHighPrice,X2=+q.yearLowPrice,qd=Q[s]??0;
   if(gc.length&&X1>0)hr[s].hi.push({days,p:Math.round(up(S,X1,ivAt(gc,X1),days/365,0.04,qd)*1000)/10});
   if(gp.length&&X2>0)hr[s].lo.push({days,p:Math.round(dn(S,X2,ivAt(gp,X2),days/365,0.04,qd)*1000)/10});});
- Rl.y1=TK.map(s=>{const q=qq[s],f=a=>a.sort((x,y)=>x.days-y.days).map(o=>o.days+':'+o.p).join(';');return [s,q.lastPrice,q.yearHighPrice,q.yearHighDate,f(hr[s].hi),q.yearLowPrice,q.yearLowDate,f(hr[s].lo)].join('|');}).join('\n');
+ Rl.y1=TK.map(s=>{const q=qq[s],c=(a,st)=>{if(!a.length)return '=-,-,-';a=a.slice().sort((x,y)=>x.days-y.days);const p30=a.reduce((m,o)=>Math.abs(o.days-30)<Math.abs(m.days-30)?o:m,a[0]).p;const cr=thr=>{let pd=0,pp0=st,rm=0;for(const o of a){const pp=Math.max(rm,o.p);rm=pp;if(pp>=thr){const w=(thr-pp0)/((pp-pp0)||1);return String(pd+Math.max(0,Math.min(1,w))*(o.days-pd));}pd=o.days;pp0=pp;}return 'b';};return '='+p30+','+cr(40)+','+cr(50);};return [s,q.lastPrice,q.yearHighPrice,q.yearHighDate,c(hr[s].hi,q.lastPrice>=q.yearHighPrice?100:0),q.yearLowPrice,q.yearLowDate,c(hr[s].lo,q.lastPrice<=q.yearLowPrice?100:0)].join('|');}).join('\n');
  Rl.done=true;Rl.t1=new Date().toISOString();return 'done';};
 // ---- stale recompute (needs Cboe H,L): hl = "SYM:H:L;..."
 const lvl=p=>p>=50?'ALERT-50':p>=40?'ALERT-40':'none';
