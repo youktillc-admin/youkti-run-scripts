@@ -4,7 +4,7 @@
 window.__CHK = { done: false, res: (window.__CHK && window.__CHK.res) || {}, started: new Date().toISOString() };
 window.__cboeTxt = () => { const b = x => [x.target, x.p90, x.d40, x.d50, x.lvl, x.under ? 1 : 0].join(',');
   const L = Object.entries(window.__CHK.res).map(([k, r]) => [k, r.S, r.qt, r.H, r.Hd, r.pbh, r.nh ? 1 : 0, r.hp30, r.hd40, r.hd50, r.hl, r.L, r.Ld, r.pal, r.nl ? 1 : 0, r.lp30, r.ld40, r.ld50, r.ll, r.lu ? 1 : 0, b(r.b25), b(r.b35), r.pc].join('|')).join('\n');
-  document.body.innerHTML = ''; const p = document.createElement('pre'); p.id = 'o'; p.textContent = L; document.body.appendChild(p); return L.length; };
+  const Lc = L.replace(/(^|[|,])beyond ~13 mo(?=[|,]|$)/gm, '$1b').replace(/(^|[|,])beyond ~13 mo(?=[|,]|$)/gm, '$1b'); document.body.innerHTML = ''; const p = document.createElement('pre'); p.id = 'o'; p.textContent = Lc; document.body.appendChild(p); return Lc.length; };
 (async () => {
   const TK = window.__TK || 'AAPL AMAT AMZN AVGO BA C COST GOOGL LHX META MSFT NFLX NKE NVDA ORCL SPY VOO SNDK TSM ANT SPCX PLTR TSLA LLY MU QCOM INTC RTX LMT NOC GD CRWD GE F VRT MOD CEG ETN'.split(' ');
   const R = 0.04, MAXD = 400, LB = 730, API = 'https://cdn-api.cboe.com/api/global/delayed_quotes';

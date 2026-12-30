@@ -71,7 +71,7 @@ window.__stale=(tag,hl)=>{const R_=window.__R[tag],out={},now=new Date();
   const n30h=near(hi,30),n30l=near(lo,30),n90a=near(b25,90),n90b=near(b35,90);
   const bo=(rs,n,T)=>({target:T,p90:n?n.p_touch:null,d40:cross(rs,40,0),d50:cross(rs,50,0),lvl:n?lvl(n.p_touch):'n/a',under:rs.some(r=>r.under)});
   out[s]={S,t:q.lastTime+' ET',pbh:pct((Hn-S)/Hn),hp30:n30h?n30h.p_touch:null,hd40:cross(hi,40,S>=Hn?100:0),hd50:cross(hi,50,S>=Hn?100:0),hl:n30h?lvl(n30h.p_touch):'n/a',pal:pct((S-Ln)/Ln),lp30:n30l?n30l.p_touch:null,ld40:cross(lo,40,S<=Ln?100:0),ld50:cross(lo,50,S<=Ln?100:0),ll:n30l?lvl(n30l.p_touch):'n/a',b25:bo(b25,n90a,T25),b35:bo(b35,n90b,T35)};}
- R_.stale=JSON.stringify(out);return Object.keys(out).length;};
+ R_.stale=JSON.stringify(out);const bb=v=>String(v).replace(/^beyond ~13 mo$/,'b'),bx=x=>[x.target,x.p90,bb(x.d40),bb(x.d50),x.lvl,x.under?1:0].join(',');R_.staleTxt=Object.entries(out).map(([s,d])=>[s,d.S,d.t,d.pbh,d.hp30,bb(d.hd40),bb(d.hd50),d.hl,d.pal,d.lp30,bb(d.ld40),bb(d.ld50),d.ll,bx(d.b25),bx(d.b35)].join('|')).join('\n');return Object.keys(out).length;};
 // ---- picker v3 (verbatim logic from engine-picker-v3.js.md)
 const pm=c=>(c.bid+c.ask)/2,liquid=c=>c.oi>=100&&c.bid>0&&c.ask>=c.bid&&(c.ask-c.bid)/pm(c)<=0.15,yr=(c,b)=>pm(c)/b*365/c.days*100;
 const best=(a,f)=>a.reduce((x,y)=>(x==null||f(y)>f(x))?y:x,null),nearest=(a,f,t)=>a.reduce((x,y)=>(x==null||Math.abs(f(y)-t)<Math.abs(f(x)-t))?y:x,null);
