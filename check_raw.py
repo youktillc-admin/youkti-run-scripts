@@ -17,6 +17,10 @@ def js(n):
 def num(x):
     try: return float(x)
     except: return None
+def stale_map():
+    if os.path.exists(os.path.join(R, 'stale.txt')):   # compact format (2026-12-30): one pipe line per symbol
+        return {l.split('|')[0]: 1 for l in open(os.path.join(R, 'stale.txt')).read().split('\n') if l.strip()}
+    return js('stale.json')
 prev = js('checks_prev.json')
 exp = [r['sym'] for r in prev['hi']] if prev else []
 prevp = {r['sym']: num(r['price']) for r in prev['hi']} if prev else {}
@@ -48,7 +52,7 @@ if cb:
         p = num(f[1]); cboe[f[0]] = p
         if p is None or p <= 0: err.append(f'cboe.txt: {f[0]} bad price {f[1]}')
         if not f[2].startswith(today): stale_n += 1
-    sj = js('stale.json')
+    sj = stale_map()
     if sj is not None and abs(stale_n - len(sj)) > 3:
         warn.append(f'cboe.txt shows {stale_n} quotes not dated {today} but stale.json has {len(sj)}')
     if stale_n > 25: warn.append(f'{stale_n} of {len(cboe)} Cboe quotes are not from today (market closed or data old?)')
@@ -65,7 +69,7 @@ for s, p in cboe.items():
     q = prevp.get(s)
     if p and q and abs(p / q - 1) > 0.12: warn.append(f'{s}: Cboe price {p} moved {100*(p/q-1):+.1f}% vs previous page {q}')
     f = fidp.get(s)
-    if p and f and abs(p / f - 1) > 0.05 and s not in (js('stale.json') or {}): warn.append(f'{s}: Cboe {p} vs Fidelity {f} differ {100*(p/f-1):+.1f}% (not marked stale)')
+    if p and f and abs(p / f - 1) > 0.05 and s not in (stale_map() or {}): warn.append(f'{s}: Cboe {p} vs Fidelity {f} differ {100*(p/f-1):+.1f}% (not marked stale)')
 for s, f in fidp.items():
     q = prevp.get(s)
     if f and q and abs(f / q - 1) > 0.12: warn.append(f'{s}: Fidelity price {f} moved {100*(f/q-1):+.1f}% vs previous page {q}')

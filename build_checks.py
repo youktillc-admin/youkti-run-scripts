@@ -40,7 +40,9 @@ def parse(line,stale):
            pc=float(f[22]) if len(f)>22 and f[22] else None)
     return d
 res={}
-for ln in open(R+'cboe.txt'):
+import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from compact import read_cboe
+for ln in read_cboe(R+'cboe.txt').split('\n'):
     if ln.strip(): d=parse(ln,False); res[d['sym']]=d
 STALE=set()
 for ln in open(R+'stale_fid.txt'):
